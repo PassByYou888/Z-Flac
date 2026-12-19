@@ -1,0 +1,15 @@
+# Lazarus / FPC build outputs
+demos/build/
+*.ppu
+*.o
+*.or
+*.a
+*.compiled
+*.lps
+
+# Delphi build outputs
+*.dcu
+*.exe
+*.dll
+*.map
+*.drc
