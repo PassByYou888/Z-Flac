@@ -1,0 +1,183 @@
+# Z-FLAC
+
+> Z-FLAC is a standalone, pure-Pascal native FLAC encoder and decoder for FPC/Lazarus and Delphi. It implements RFC 9639 streams with STREAMINFO/VORBIS_COMMENT metadata, CRC-8/CRC-16 and MD5, plus WAV and in-memory PCM APIs, and is released under the MIT license.
+>
+> Z-FLAC 是一个独立的纯 Pascal 原生 FLAC 编解码库，实现 RFC 9639 比特流、STREAMINFO/VORBIS_COMMENT、CRC-8/CRC-16、MD5 校验、WAV 与内存 PCM 接口，仅依赖标准 RTL，采用 MIT 许可。
+
+This file is the LLM/agent index for the repository. It records verified capabilities, public APIs, source layout and limits. Read `README_en.md` for the public overview and the `src/*.pas` interface sections for exact signatures.
+
+## Key facts
+
+- Repository: https://github.com/PassByYou888/Z-Flac
+- Library name: `Z-FLAC (standalone native FLAC encoder + decoder)`
+- Library version: `1.0` (`FLAC_LIBRARY_VERSION` in `src/FLAC.Types.pas`)
+- License: MIT, Copyright (c) 2026 老张. See `LICENSE`.
+- Format: native FLAC per RFC 9639; PCM WAV I/O; no Ogg FLAC.
+- Language: Object Pascal (Delphi mode under FPC). 8 `.pas` units under `src/`.
+- Dependencies: standard RTL only — `SysUtils`, `Classes`, `Math`. No libFLAC, no FFmpeg, no external DLL, no Z framework dependency.
+- Verified toolchains: FPC 3.2.2 / Lazarus 4.8 and Delphi 13, Windows x64.
+- Primary entry unit: `src/FLAC.pas` (`uses FLAC;`) for the facade; `FLAC.Encoder.pas`, `FLAC.Decoder.pas` and `FLAC.Metadata.pas` for direct control.
+- Integration: add `src/` to the compiler unit search path; copy the whole `src/` directory so no unit is separated from its companion files.
+
+## What it provides
+
+- **Native FLAC encoding**: PCM or WAV input to a native FLAC stream. Per frame the encoder updates the running MD5, picks independent/stereo decorrelation, evaluates CONSTANT/VERBATIM/FIXED/LPC subframes and partitioned Rice coding, then writes header, subframes, CRC-8 and CRC-16.
+- **Compression levels 0–8**: level 5 is the default. Level 0 uses fixed predictors only; level 1 adds partition search; levels 2–8 enable increasing LPC orders (4, 6, 8, 12, 16, 24, 32) and partition orders. See `FLACLevelParams` in `FLAC.Encoder.pas`.
+- **Native FLAC decoding**: CONSTANT, VERBATIM, FIXED and LPC subframes; LPC precision up to 15 bits; residual partitions; stereo decorrelation undo; channel assignments up to 8 channels; CRC and MD5 verification; strict padding and continuity checks.
+- **Metadata**: parses and writes `STREAMINFO`; parses and optionally writes `VORBIS_COMMENT` (vendor and comments). `PADDING`, `APPLICATION`, `SEEKTABLE`, `CUESHEET` and `PICTURE` are recorded as block headers and skipped; an ID3v2 tag before `fLaC` is tolerated and skipped.
+- **WAV I/O**: reads and writes 8/16/24/32-bit integer PCM WAV, plain or `WAVE_FORMAT_EXTENSIBLE`; IEEE float WAV is rejected. 8-bit WAV unsigned bytes are converted at the boundary; in memory, samples are sign-extended `Int32` and `BitsPerSample` says how many low bits are significant.
+- **In-memory and streaming APIs**: all main operations exist as `TStream` routines, plus array-based PCM helpers and thin `TFileStream` wrappers.
+- **Streaming encoder**: `TFLACEncoder` emits full blocks as they are buffered and rewrites STREAMINFO in place at `Finish`; the output stream only needs to be seekable, never buffered whole in memory.
+
+## When to use it
+
+- Desktop tools, audio converters, archivers or recording software needing FLAC import/export.
+- Players and audio pipelines that need FLAC encoding or decoding without FFmpeg, libFLAC or runtime DLLs.
+- Projects sensitive to deployment size, source auditability and FPC/Delphi dual-compiler compatibility.
+- Reference implementation for learning FLAC framing, fixed/LPC prediction, Rice coding and MD5/CRC verification.
+
+## When not to use it
+
+- Need Ogg FLAC, random sample/frame seeking inside a FLAC stream, container muxing, playback, capture or network streaming — not implemented.
+- Need lossy codecs — see sibling Z-MP3, Z-Opus and Z-AAC repositories.
+- Need a full media pipeline — use Z-MediaKit, MiniAudioPortPascal or FFmpeg, optionally with Z-FLAC as the FLAC layer.
+- Need IEEE float WAV input or formats outside 8/16/24/32-bit integer PCM WAV.
+
+## Quick start
+
+Encode WAV to FLAC and decode back to WAV:
+
+```pascal
+uses
+  FLAC;
+
+var
+  Info: TFLACStreamInfo;
+  Err: string;
+begin
+  if not FLACEncodeWavFile('input.wav', 'output.flac', Err) then
+    WriteLn('encode failed: ', Err)
+  else if not FLACDecodeToWavFile('output.flac', 'back.wav', Err) then
+    WriteLn('decode failed: ', Err);
+end.
+```
+
+Use `FLACEncodeWavFileEx` when you need custom `TFLACEncodeOptions` (compression level 0–8, block size, VORBIS_COMMENT vendor/comments). Use `FLACEncodePcmStream` for PCM already in memory and `FLACDecodeStreamToPcm` to decode into memory.
+
+## Public API map
+
+### Facade — `src/FLAC.pas`
+
+- **WAV probing and I/O**: `FLACProbeWavStream`, `FLACProbeWavFile`, `FLACReadWavStream`, `FLACReadWavFile`, `FLACWriteWavStream`, `FLACWriteWavFile`; `TFLACWavInfo` describes sample rate, channels, frames, bits, block align, data bytes and extensible usage.
+- **FLAC probing**: `FLACProbeFlacStream`, `FLACProbeFlacFile`; returns `TFLACStreamInfo`.
+- **WAV ↔ FLAC**:
+  - `FLACEncodeWavStream`, `FLACEncodeWavStreamEx`
+  - `FLACEncodeWavFile`, `FLACEncodeWavFileEx`
+  - `FLACDecodeStreamToWav`, `FLACDecodeToWavFile`
+- **PCM ↔ FLAC**:
+  - `FLACEncodePcmStream(const aPCM: TFLACInt32Array; ...)`
+  - `FLACDecodeStreamToPcm`, `FLACDecodeFileToPcm`
+- **Options**: `TFLACEncodeOptions` fields `CompressionLevel` (0–8, default 5), `BlockSize` (0 selects default 4096), `WriteVorbisComment`, `Vendor`; `FLACDefaultEncodeOptions` returns defaults.
+- **Stream contract**: streams are seekable and rewound to position 0 before use; file helpers are thin wrappers around `TFileStream`.
+
+### Low-level encoder — `src/FLAC.Encoder.pas`
+
+- `TFLACEncoder.Create(aOutStream: TStream)`.
+- `WriteHeader(aSampleRate, aChannels, aBitsPerSample, aBlockSize, aCompressionLevel, aWriteVorbisComment, aVendor): Boolean` validates settings and writes the `fLaC` marker plus metadata with placeholder STREAMINFO.
+- `WriteSamples(const aPCM: PInt32; aFrames: Integer): Boolean` takes interleaved `Int32` samples and emits complete blocks as they fill.
+- `Finish: Boolean` flushes the final partial block, computes MD5 and rewrites STREAMINFO (total samples, MD5, min/max frame size).
+- Diagnostics: `Info`, `LastError`, `FrameCount`, `SamplesWritten`, `MinFrameSize`, `MaxFrameSize`, `CompressionLevel`.
+- `FLACLevelParams(aLevel; out aMaxLpcOrder, aMaxPartOrder)` documents the level table.
+
+### Low-level decoder — `src/FLAC.Decoder.pas`
+
+- `TFLACDecoder.Create`.
+- `DecodeStream(aStream: TStream; aCallback: TFLACDecodeCallback; aUserData: Pointer; out aInfo: TFLACStreamInfo): Boolean` decodes every frame, calling `aCallback(aUserData, aPCM: PInt32, aFrames, aChannels)` with interleaved `Int32` PCM.
+- `Metadata: TFLACMetadata` exposes parsed metadata including vendor and comments.
+- Verification switches (default enabled): `VerifyCRC`, `VerifyMD5`, `CheckTotals`, `CheckContinuity`, `StrictPadding`.
+- Diagnostics: `Info`, `LastFrameHeader`, `LastErrorCode`, `LastErrorMessage`, `FrameCount`, `SamplesDecoded`, `MinFrameSize`, `MaxFrameSize`, `LastFrameOffset`, `LastFrameSize`.
+- Convenience: `FLACDecodeStreamToPCM(aStream; out aPCM: TFLACInt32Array; out aInfo; out aError): Boolean`.
+
+### Metadata and shared types
+
+| Path | Role |
+|---|---|
+| `src/FLAC.Types.pas` | Result codes (`FLAC_SUCCESS`, `FLAC_ERR_*`), limit constants, `TFLACStreamInfo`, `TFLACMetadataBlock`, sample/bits/rate helpers. |
+| `src/FLAC.CRC.pas` | CRC-8 and CRC-16 used by FLAC frames. |
+| `src/FLAC.MD5.pas` | MD5 context used for STREAMINFO audio digest. |
+| `src/FLAC.BitIO.pas` | Big-endian bit reader/writer. |
+| `src/FLAC.Metadata.pas` | `TFLACMetadata`, `FLACReadMetadata`, `FLACProbeStream`, `FLACProbeFile`, `FLACWriteMetadata`, `FLACRewriteStreamInfo`, STREAMINFO and big-endian helpers. |
+| `src/FLAC.Decoder.pas` | Native FLAC decoder and `FLACDecodeStreamToPCM`. |
+| `src/FLAC.Encoder.pas` | Native FLAC encoder with fixed/LPC subframes and partitioned Rice coding. |
+| `src/FLAC.pas` | High-level WAV/PCM/FLAC facade. |
+
+### Important constants — `src/FLAC.Types.pas`
+
+- `FLAC_MAX_CHANNELS = 8`
+- `FLAC_MIN_BITS_PER_SAMPLE = 4`, `FLAC_MAX_BITS_PER_SAMPLE = 32`
+- `FLAC_MAX_BLOCK_SIZE = 65535`
+- `FLAC_MAX_FIXED_ORDER = 4`, `FLAC_MAX_LPC_ORDER = 32`, `FLAC_MAX_LPC_PRECISION = 15`
+- `FLAC_MAX_PARTITION_ORDER = 15`
+- Result codes: `FLAC_SUCCESS = 0`, `FLAC_ERR_ARGS = -2`, `FLAC_ERR_IO = -3`, `FLAC_ERR_INVALID_DATA = -4`, `FLAC_ERR_UNSUPPORTED = -5`, `FLAC_ERR_CRC = -6`, `FLAC_ERR_MD5 = -7`, `FLAC_ERR_TRUNCATED = -8`, `FLAC_ERR_MEMORY = -9`.
+
+## Repository index
+
+| Path | What to read it for |
+|---|---|
+| `README.md` | Chinese overview, usage, license, status and boundaries. |
+| `README_en.md` | English overview, usage, license, status and boundaries. |
+| `src/FLAC.pas` | Facade signatures, WAV/PCM conventions and option record. |
+| `src/FLAC.Encoder.pas` | Encoder pipeline, level table, streaming contract. |
+| `src/FLAC.Decoder.pas` | Decoder pipeline, callback contract, verification switches. |
+| `src/FLAC.Metadata.pas` | Metadata block handling and probing helpers. |
+| `demos/pmmake.pms` | Demo project discovery and build configuration. |
+| `LICENSE` | MIT license text. |
+| `llms.txt` | This LLM-oriented index. |
+
+## Build and demos
+
+`pmmake` comes from Z-PasMake: https://github.com/PassByYou888/Z-PasMake
+
+```bat
+pmmake demos\pmmake.pms --build --mode=Release
+```
+
+- Four Lazarus/FPC GUI demos live under `demos/`; `pmmake` discovers each `.lpr`, generates or corrects its `.lpi`, and builds it with `lazbuild`.
+- Output binaries go to `demos/build/bin`; intermediates are isolated under `build/units/<project>` relative to the demo tree.
+- Demo projects:
+  - `_990_FLAC_HelloWorld` — smallest complete host: generates a 2 s stereo 16-bit WAV, encodes to FLAC at default level 5, probes STREAMINFO, decodes back and compares samples.
+  - `_991_FLAC_Encode` — encoder workbench with compression level 0–8, block size, size ratio and bit-exact round trip.
+  - `_992_FLAC_Decode` — decoder workbench: STREAMINFO probe, WAV decode, sample count/MD5/source comparison.
+  - `_993_FLAC_LevelLab` — sweeps levels 0–8, reports bytes, percentage of raw PCM, elapsed ms and round-trip status; saves the smallest verified stream.
+- Demos support headless self-test and screenshot modes; see each form's header comments or run the built executables with their documented switches.
+
+## Verification and limits
+
+- Documented verification: 1489 / 1489 library self-tests pass under FPC 3.2.2/Lazarus 4.8 and Delphi 13 on Windows x64; bidirectional interoperability tested with FLAC 1.5.0.
+- All 4 Lazarus demos build and pass their self-tests according to the README.
+- Only Windows x64 is verified; Linux, macOS and other targets require your own validation.
+- Encoder scope: native FLAC streams; stereo decorrelation is applied for stereo; other channel counts use independent channels. Encoded output is not guaranteed bit-identical to libFLAC, only format-conformant and lossless.
+- Decoder scope: native FLAC streams with all standard subframe types and channel assignments; no Ogg FLAC, no random seek API, no container muxing, playback, capture or network streaming.
+- WAV I/O: integer PCM 8/16/24/32-bit, plain or extensible; no float WAV; no RF64 >4 GiB writing.
+- `STREAMINFO` is written as a placeholder first and rewritten in place, so encoder output must be seekable. Keep the whole `src/` folder together when copying.
+
+## License and patents
+
+- **MIT** (`LICENSE`): free to use, copy, modify, merge, publish, distribute, sublicense and sell, retaining copyright and permission notices.
+- Format: FLAC per public RFC 9639; no libFLAC, Xiph.Org reference code or FFmpeg code is included or linked.
+- The author states no known royalty-bearing FLAC patent pool applies, but patents are territorial and time-limited; perform your own searches before large-scale commercial distribution or hardware embedding. This is not legal advice.
+- Z-FLAC is an independent implementation and is not certified, sponsored or endorsed by Xiph.Org.
+
+## Related projects
+
+- Z-MP3 — pure Pascal MP3 encoder/decoder: https://github.com/PassByYou888/Z-MP3
+- Z-Opus — pure Pascal CELT-only Opus and Ogg Opus: https://github.com/PassByYou888/Z-Opus
+- Z-AAC — pure Pascal AAC-LC encoder/decoder with ADTS and M4A: https://github.com/PassByYou888/Z-AAC
+- Z-PasMake / pmmake — Pascal project generator and builder: https://github.com/PassByYou888/Z-PasMake
+- Larger stacks: Z-MediaKit https://github.com/PassByYou888/Z-MediaKit , MiniAudioPortPascal https://github.com/PassByYou888/MiniAudioPortPascal , FFmpeg https://ffmpeg.org/
+
+## Keywords / aliases
+
+English: Z-FLAC, Z-Flac, ZFLAC, pure Pascal FLAC, RFC 9639, FLAC encoder, FLAC decoder, lossless audio, lossless compression, STREAMINFO, VORBIS_COMMENT, CRC-8, CRC-16, MD5, LPC, fixed predictor, Rice coding, WAV to FLAC, FLAC to WAV, PCM, Int32, streaming API, Object Pascal, Delphi, Free Pascal, FPC, Lazarus, no libFLAC, no DLL, zero dependencies, MIT.
+
+中文：Z-FLAC、Z-Flac、纯 Pascal FLAC、RFC 9639、FLAC 编码器、FLAC 解码器、无损音频、无损压缩、STREAMINFO、VORBIS_COMMENT、CRC-8、CRC-16、MD5 校验、LPC、固定预测、Rice 编码、WAV 转 FLAC、FLAC 转 WAV、PCM、流接口、Object Pascal、Delphi、Free Pascal、FPC、Lazarus、无 libFLAC、无外部 DLL、零依赖、MIT 许可。
