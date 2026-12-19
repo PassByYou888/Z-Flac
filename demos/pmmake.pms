@@ -1,0 +1,36 @@
+# ===========================================================================
+# Z-FLAC demo build script (Pascal Make / pmmake)
+#
+#   pmmake demos\pmmake.pms --build --mode=Release
+#
+# The script discovers every demo main source under demos\ (.lpr), generates
+# or corrects the .lpi beside it, and builds the Lazarus/FPC projects.
+# Every path is relative to this script's folder, so a copy of the repository
+# builds wherever it is placed.
+# ===========================================================================
+
+defaults begin
+  # LCL for .lfm demos; kind = auto detects it from the .lfm beside each source.
+  kind        = auto;
+  optimize    = 2;
+  debuginfo   = on;
+  modes       = Debug, Release;
+  defaultmode = Release;
+
+  # The library lives in ..\src relative to this script (demos\pmmake.pms).
+  unitpath    = '..\src';
+  emitpaths   = on;
+  scan        = off;
+end
+
+# Lazarus / FPC demos: each .lpr -> .lpi beside it, built with lazbuild.
+# kinds = both also covers any future Delphi .dpr -> .dproj in this tree.
+discover '.' begin
+  depth    = 2;
+  kinds    = both;
+  missing  = generate;
+  existing = correct;
+  kind     = auto;
+  output   = 'build\bin';
+  intdir   = '..\build\units\${project}';
+end
