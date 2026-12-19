@@ -1,0 +1,73 @@
+# Z-FLAC
+
+> Chinese version: [README.md](README.md)
+
+**Z-FLAC is a standalone, pure Pascal native FLAC encoder/decoder library for FPC and Delphi.**
+
+## What this repository is for
+
+- **Native FLAC encoding and decoding**: encodes PCM/WAV to native FLAC streams and decodes FLAC back to PCM/WAV, with `STREAMINFO` / `VORBIS_COMMENT` metadata handling, CRC-8/CRC-16 and MD5 verification, plus streaming and in-memory APIs.
+- **Pure Pascal, zero external dependencies**: uses only the standard RTL units `SysUtils`, `Classes` and `Math`; it does not link libFLAC, FFmpeg or any other C library. The 8 units under `src/` can be copied directly into your own project.
+- **One source tree, two compilers**: the same source compiles with FPC 3.2.2 / Lazarus 4.8 and Delphi 13, and has passed the library self-test and bidirectional interoperability tests with FLAC 1.5.0 on Windows x64.
+- **Free to modify and integrate**: MIT licensed, straightforward code, no framework constraints; modify, trim and integrate it as your project requires.
+- **Lower integration and token overhead**: this is a complete component after extraction, with APIs, verification results and demos ready to use. Integrating it into a new project or asking an AI to modify it does not require reading through a large framework again.
+
+### Typical use cases
+
+- Desktop tools, audio converters, compression/archiving utilities and recording software that need FLAC import/export.
+- Players and audio pipelines that only need FLAC encoding or decoding without pulling in FFmpeg, libFLAC or other external dependencies.
+- Pascal projects sensitive to deployment size, source control and cross-compiler compatibility.
+- Reference projects for learning the FLAC bitstream format and a pure Pascal codec implementation.
+
+If you need container muxing, playback, capture, streaming or a fuller media pipeline, this repository does not cover those responsibilities; choose a fuller media stack such as Z MediaKit, the MiniAudio Pascal port or FFmpeg. Z-FLAC can also serve as the underlying FLAC codec component inside such stacks.
+
+## Standalone component note
+
+Z-FLAC was originally the `Z.FLAC.*` component deeply bound to the foundation libraries inside the Z ecosystem. After extraction it is a small standalone project that can be freely copied, modified, distributed and integrated into any FPC/Delphi project without depending on or pulling in any Z unit.
+
+## Algorithms, copyright and patents
+
+> This section is not legal advice. For commercial use, consult a qualified lawyer in your jurisdiction.
+
+- **Copyright and license**: the Pascal source code and documentation were written by the author and are released under the MIT license in [`LICENSE`](LICENSE) (Copyright (c) 2026 老张). MIT permits use, copying, modification, merging, publication, distribution, sublicensing and selling, provided the copyright and permission notices are retained.
+- **Format and implementation**: FLAC is an open audio compression format; its current formal specification is RFC 9639. This repository implements the bitstream defined by that public specification and contains or links no libFLAC, Xiph.Org reference or FFmpeg code.
+- **Algorithms**: fixed prediction, linear predictive coding (LPC), Golomb-Rice coding, MD5 and CRC are public mathematical and engineering methods. Copyright generally protects concrete code expression rather than abstract algorithms, mathematical formulas or format ideas; the scope of protection differs by jurisdiction, and this statement is not a legal guarantee.
+- **Patents**: to the author's knowledge, the FLAC format and common implementations are not subject to a royalty-bearing patent pool, and no valid patent claim is known to cover this implementation. Patents are territorial and time-limited, and the author cannot guarantee the patent situation in any country or region; conduct your own search or seek legal advice before large-scale commercial distribution, hardware embedding or entry into litigation-active markets.
+- **Names and marks**: `Z-FLAC` / `Z-Flac` indicates an independent FLAC implementation and does not imply official certification, sponsorship or endorsement by Xiph.Org; do not promote it as an official implementation.
+- **No warranty**: the project is provided "as is", without any express or implied warranty; users bear the risks of use. See [`LICENSE`](LICENSE).
+
+## Repository layout and usage
+
+```text
+src/        8 pure Pascal units: types, CRC, MD5, bit I/O, metadata, decoder, encoder, facade
+demos/      Lazarus demo projects and the pmmake.pms build script
+README.md   Chinese documentation
+README_en.md English documentation
+LICENSE     MIT license
+```
+
+Add `src/` to your project's unit search path and use `FLAC` in your code to start encoding or decoding. The repository also includes 4 Lazarus demo projects and `demos/pmmake.pms`, so the project files can be regenerated and built with Pascal Make (pmmake).
+
+## Project status and boundaries
+
+- **Core capabilities**: ✅ native FLAC encoding, decoding, metadata, CRC-8/CRC-16, MD5, WAV and in-memory PCM APIs are implemented.
+- **Dual-compiler verification**: ✅ FPC 3.2.2 / Lazarus 4.8 and Delphi 13 share the same source; all 1489 library self-tests passed on Windows x64, along with bidirectional interoperability tests with FLAC 1.5.0.
+- **Demo projects**: ✅ all 4 Lazarus UI demos build and pass their self-tests, with project files managed by `demos/pmmake.pms`.
+- **Cross-platform**: ⚠️ verified on Windows x64 only; Linux / macOS requires user verification.
+- **Scope**: handles native FLAC streams and PCM/WAV only; no Ogg FLAC, random seek, container muxing, playback, capture or network streaming.
+
+## License
+
+**MIT** — take it, change it, redistribute it, no extra permission needed; keep the copyright and permission notices. See [`LICENSE`](LICENSE).
+
+## About the author
+
+**老张 (QQ: 600585)**
+
+A developer who prefers shipping low-level capabilities as standalone components that can be picked up and used directly. Z-FLAC was extracted from the Z ecosystem so that anyone who needs FLAC encoding and decoding does not have to bring in the entire framework first.
+
+Issues, PRs and direct integration are welcome. **Please compile and verify it against your own scenario before adopting it.**
+
+---
+
+*Started in 2026, maintained in public.*
