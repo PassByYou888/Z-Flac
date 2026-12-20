@@ -59,7 +59,7 @@ Z 系音视频技术体系由**音视频应用框架**、**基础视频支持库
 
 ```text
 src/      8 个纯 Pascal 单元：类型、CRC、MD5、位读写、元数据、解码器、编码器、门面
-demos/    Lazarus 演示工程与 pmmake.pms 构建脚本
+demos/    Lazarus 演示工程、pmmake.pms 构建脚本与 screenshots/（4 张 q50 JPG 截图）
 README.md 中文说明
 README_en.md 英文说明
 LICENSE   MIT 许可证
@@ -90,3 +90,25 @@ LICENSE   MIT 许可证
 ---
 
 *项目始于 2026 年，持续维护中。*
+
+---
+
+## 全部 Demo 界面截图
+
+以下截图来自仓库自带的 4 台 Lazarus 演示工程，已用 MemoryRaster 光栅库转为质量 50 的 JPG，保存在 `demos\screenshots\`。
+
+**_990_FLAC_HelloWorld**：入门自检台，一键完成原生 FLAC 编码/解码往返并显示日志。
+
+![](demos/screenshots/_990_FLAC_HelloWorld.jpg)
+
+**_991_FLAC_Encode**：编码工作台，把 PCM WAV 编码为原生 FLAC，并回读校验生成的码流。
+
+![](demos/screenshots/_991_FLAC_Encode.jpg)
+
+**_992_FLAC_Decode**：解码工作台，检查 FLAC 流并把原生 FLAC 解码回 PCM WAV，校验 CRC 与 MD5。
+
+![](demos/screenshots/_992_FLAC_Decode.jpg)
+
+**_993_FLAC_LevelLab**：压缩等级实验台，对同一多音 WAV 扫描压缩等级 0..8，比较字节数、压缩比与耗时，并逐级回读验证 bit-exact。
+
+![](demos/screenshots/_993_FLAC_LevelLab.jpg)
