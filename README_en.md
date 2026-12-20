@@ -59,7 +59,7 @@ The Z audio/video family consists of **audio/video application frameworks**, **b
 
 ```text
 src/        8 pure Pascal units: types, CRC, MD5, bit I/O, metadata, decoder, encoder, facade
-demos/      Lazarus demo projects and the pmmake.pms build script
+demos/      Lazarus demo projects, the pmmake.pms build script, and screenshots/ (4 quality-50 JPG images)
 README.md   Chinese documentation
 README_en.md English documentation
 LICENSE     MIT license
@@ -90,3 +90,25 @@ Issues, PRs and direct integration are welcome. **Please compile and verify it a
 ---
 
 *Started in 2026, maintained in public.*
+
+---
+
+## All demo screenshots
+
+These screenshots come from the four bundled Lazarus demo projects. They were converted to quality-50 JPG with the MemoryRaster library and stored under `demos\screenshots\`.
+
+**_990_FLAC_HelloWorld**: quick-start self-test running a native FLAC encode/decode round trip and showing the log.
+
+![](demos/screenshots/_990_FLAC_HelloWorld.jpg)
+
+**_991_FLAC_Encode**: encode workbench that turns a PCM WAV into native FLAC and verifies the generated stream by reading it back.
+
+![](demos/screenshots/_991_FLAC_Encode.jpg)
+
+**_992_FLAC_Decode**: decode workbench that inspects a FLAC stream, decodes native FLAC back to PCM WAV and verifies CRC and MD5.
+
+![](demos/screenshots/_992_FLAC_Decode.jpg)
+
+**_993_FLAC_LevelLab**: compression-level lab that sweeps levels 0..8 on one multi-tone WAV, compares bytes, ratio and time, and verifies each level bit-exactly.
+
+![](demos/screenshots/_993_FLAC_LevelLab.jpg)
