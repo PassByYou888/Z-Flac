@@ -145,6 +145,8 @@ pmmake demos\pmmake.pms --build --mode=Release
 - Four Lazarus/FPC GUI demos live under `demos/`; `pmmake` discovers each `.lpr`, generates or corrects its `.lpi`, and builds it with `lazbuild`.
 - Output binaries go to `demos/build/bin`; intermediates are isolated under `build/units/<project>` relative to the demo tree.
 - Demo projects:
+
+- Demo screenshots: 4 quality-50 JPGs in `demos/screenshots/` are embedded with captions at the end of `README.md` and `README_en.md`.
   - `_990_FLAC_HelloWorld` — smallest complete host: generates a 2 s stereo 16-bit WAV, encodes to FLAC at default level 5, probes STREAMINFO, decodes back and compares samples.
   - `_991_FLAC_Encode` — encoder workbench with compression level 0–8, block size, size ratio and bit-exact round trip.
   - `_992_FLAC_Decode` — decoder workbench: STREAMINFO probe, WAV decode, sample count/MD5/source comparison.
