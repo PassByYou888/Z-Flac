@@ -112,3 +112,19 @@ These screenshots come from the four bundled Lazarus demo projects. They were co
 **_993_FLAC_LevelLab**: compression-level lab that sweeps levels 0..8 on one multi-tone WAV, compares bytes, ratio and time, and verifies each level bit-exactly.
 
 ![](demos/screenshots/_993_FLAC_LevelLab.jpg)
+
+---
+
+## Technology Systems
+
+Classified by source files:
+
+- Audio Codec & Speech (S16)
+
+## Code Statistics
+
+- Code lines (non-empty, non-comment): 6,883
+- Physical lines: 8,360
+- Code files: 18
+- Language breakdown: Pascal 6,883 (100.0%)
+- Counting rules: code lines are non-empty, non-comment lines; binaries and form/project descriptor files are excluded.
