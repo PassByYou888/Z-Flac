@@ -37,7 +37,7 @@ Z-FLAC was originally the `Z.FLAC.*` component deeply bound to the foundation li
 
 > This section is not legal advice. For commercial use, consult a qualified lawyer in your jurisdiction.
 
-- **Copyright and license**: the Pascal source code and documentation were written by the author and are released under the MIT license in [`LICENSE`](LICENSE) (Copyright (c) 2026 老张). MIT permits use, copying, modification, merging, publication, distribution, sublicensing and selling, provided the copyright and permission notices are retained.
+- **Copyright and license**: the Pascal source code and documentation were written by the author and are released under the MIT license in [`LICENSE`](LICENSE) (Copyright (c) 2026 Lao Zhang). MIT permits use, copying, modification, merging, publication, distribution, sublicensing and selling, provided the copyright and permission notices are retained.
 - **Format and implementation**: FLAC is an open audio compression format; its current formal specification is RFC 9639. This repository implements the bitstream defined by that public specification and contains or links no libFLAC, Xiph.Org reference or FFmpeg code.
 - **Algorithms**: fixed prediction, linear predictive coding (LPC), Golomb-Rice coding, MD5 and CRC are public mathematical and engineering methods. Copyright generally protects concrete code expression rather than abstract algorithms, mathematical formulas or format ideas; the scope of protection differs by jurisdiction, and this statement is not a legal guarantee.
 - **Patents**: to the author's knowledge, the FLAC format and common implementations are not subject to a royalty-bearing patent pool, and no valid patent claim is known to cover this implementation. Patents are territorial and time-limited, and the author cannot guarantee the patent situation in any country or region; conduct your own search or seek legal advice before large-scale commercial distribution, hardware embedding or entry into litigation-active markets.
@@ -153,7 +153,7 @@ These screenshots come from the four bundled Lazarus demo projects. They were co
 
 ## About the author
 
-**老张 (QQ: 600585)**
+**Lao Zhang (QQ: 600585)**
 
 A developer who prefers shipping low-level capabilities as standalone components that can be picked up and used directly. Z-FLAC was extracted from the Z ecosystem so that anyone who needs FLAC encoding and decoding does not have to bring in the entire framework first.
 
